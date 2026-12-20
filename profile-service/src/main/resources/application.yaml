@@ -8,3 +8,8 @@ spring:
   data:
     mongodb:
       uri: mongodb://root:root@localhost:27017/profile-service?authSource=admin
+
+idp:
+  url: http://localhost:8180/
+  client-id: qh_app
+  client-secret: NWc6drNdKv6it6P43vTZ9wwrTldD29TK
