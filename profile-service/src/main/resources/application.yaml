@@ -8,8 +8,12 @@ spring:
   data:
     mongodb:
       uri: mongodb://root:root@localhost:27017/profile-service?authSource=admin
-
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/TQH
 idp:
-  url: http://localhost:8180/
+  url: http://localhost:8180
   client-id: qh_app
   client-secret: NWc6drNdKv6it6P43vTZ9wwrTldD29TK

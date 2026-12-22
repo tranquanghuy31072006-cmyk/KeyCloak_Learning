@@ -1,5 +1,11 @@
 package com.devteria.profile.service;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
 import com.devteria.profile.dto.identity.Credential;
 import com.devteria.profile.dto.identity.TokenExchangeParam;
 import com.devteria.profile.dto.identity.UserCreationParam;
@@ -9,17 +15,13 @@ import com.devteria.profile.exception.ErrorNormalizer;
 import com.devteria.profile.mapper.ProfileMapper;
 import com.devteria.profile.repository.IdentityClient;
 import com.devteria.profile.repository.ProfileRepository;
+
 import feign.FeignException;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @Slf4j
@@ -47,22 +49,20 @@ public class ProfileService {
     public ProfileResponse register(RegistrationRequest request) {
         try {
             // Create account in KeyCloak
-
-            // Exchange client token
-            var tokenInfo = identityClient.exchangeToken(TokenExchangeParam.builder()
+            // Exchange client Token
+            var token = identityClient.exchangeToken(TokenExchangeParam.builder()
                     .grant_type("client_credentials")
                     .client_id(clientId)
                     .client_secret(clientSecret)
                     .scope("openid")
                     .build());
 
-            log.info("TokenInfo {}", tokenInfo);
+            log.info("TokenInfo {}", token);
+            // Create user with client Token and given info
 
-            // Create user with client token and given info
-
-            // Get userId of KeyCloak account
-            var createResponse = identityClient.createUser(
-                    "Bearer " + tokenInfo.getAccessToken(),
+            // Get userId of keyCloak account
+            var creationResponse = identityClient.createUser(
+                    "Bearer " + token.getAccessToken(),
                     UserCreationParam.builder()
                             .username(request.getUsername())
                             .firstName(request.getFirstName())
@@ -77,16 +77,16 @@ public class ProfileService {
                                     .build()))
                             .build());
 
-            String userId = extractUserId(createResponse);
-            log.info("userId = {}", userId);
+            String userId = extractUserId(creationResponse);
+            log.info("UserId {}", userId);
 
             var profile = profileMapper.toProfile(request);
             profile.setUserId(userId);
+
             profile = profileRepository.save(profile);
 
             return profileMapper.toProfileResponse(profile);
         } catch (FeignException exception) {
-
             throw errorNormalizer.handleKeyCloakException(exception);
         }
     }

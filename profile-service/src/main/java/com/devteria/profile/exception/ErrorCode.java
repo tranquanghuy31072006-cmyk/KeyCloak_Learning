@@ -1,8 +1,9 @@
 package com.devteria.profile.exception;
 
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+
+import lombok.Getter;
 
 @Getter
 public enum ErrorCode {
@@ -13,7 +14,7 @@ public enum ErrorCode {
     UNAUTHENTICATED(1006, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1007, "You do not have permission", HttpStatus.FORBIDDEN),
     EMAIL_EXISTED(1008, "Email existed, please choose another one", HttpStatus.BAD_REQUEST),
-    USERNAME_EXISTED(1009, "Username existed, please choose another one", HttpStatus.BAD_REQUEST),
+    USER_EXISTED(1009, "Username existed, please choose another one", HttpStatus.BAD_REQUEST),
     USERNAME_IS_MISSING(1010, "Please enter username", HttpStatus.BAD_REQUEST),
     ;
 
@@ -24,6 +25,6 @@ public enum ErrorCode {
     }
 
     private final int code;
-    private final String message;
     private final HttpStatusCode statusCode;
+    private final String message;
 }
