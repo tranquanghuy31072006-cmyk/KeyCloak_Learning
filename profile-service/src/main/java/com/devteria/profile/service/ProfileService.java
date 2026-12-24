@@ -48,10 +48,10 @@ public class ProfileService {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         String userId = authentication.getName();
 
-        var profiles = profileRepository.findByUserId(userId)
-                .orElseThrow(() -> new AppException(ErrorCode.USERNAME_NOT_EXIST));
+        var profile = profileRepository.findByUserId(userId).orElseThrow(
+                () -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        return profileMapper.toProfileResponse(profiles);
+        return profileMapper.toProfileResponse(profile);
     }
 
     public List<ProfileResponse> getAllProfiles() {
